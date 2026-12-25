@@ -31,7 +31,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_BASE
-        value: https://storyshield-backend.onrender.com/api
+        value: https://storyshield-backend-favn.onrender.com/api
     routes:
       - type: rewrite
         source: /*
