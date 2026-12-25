@@ -2,15 +2,11 @@ services:
   - type: web
     name: storyshield-backend
     runtime: python
-    plan: starter
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn --bind 0.0.0.0:$PORT run:app
     healthCheckPath: /
-    disk:
-      name: storyshield-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: SECRET_KEY
         generateValue: true
@@ -23,9 +19,9 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: CHROMA_PATH
-        value: /var/data/chroma_data
+        value: /tmp/chroma_data
       - key: UPLOAD_FOLDER
-        value: /var/data/uploads
+        value: /tmp/uploads
 
   - type: web
     name: storyshield-frontend
