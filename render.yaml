@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: storyshield-backend
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT run:app
+    healthCheckPath: /
+    disk:
+      name: storyshield-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: DB_NAME
+        value: storyshield
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CHROMA_PATH
+        value: /var/data/chroma_data
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+
+  - type: web
+    name: storyshield-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE
+        value: https://storyshield-backend.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
