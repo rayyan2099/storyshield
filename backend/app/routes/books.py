@@ -84,11 +84,13 @@ def upload_book():
         }), 422
 
     collection = get_book_collection(book_id)
-    collection.add(
-        ids=[f"{book_id}_{c['metadata']['global_chunk_index']}" for c in chunks],
-        documents=[c["text"] for c in chunks],
-        metadatas=[{**c["metadata"], "book_id": book_id} for c in chunks]
-    )
+    for i in range(0, len(chunks), 8):
+        part = chunks[i:i + 8]
+        collection.add(
+            ids=[f"{book_id}_{c['metadata']['global_chunk_index']}" for c in part],
+            documents=[c["text"] for c in part],
+            metadatas=[{**c["metadata"], "book_id": book_id} for c in part],
+        )
 
     total_chapters = max((c["metadata"]["chapter_order"] for c in chunks), default=0)
     db.books.update_one(
